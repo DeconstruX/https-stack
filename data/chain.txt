@@ -1,0 +1,243 @@
+=== data/pem/0.pem
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            77:28:85:10:df:7e:2b:1d:5b:1e:bc:34:9a:11:db:61
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: C=US, O=SSL Corporation, CN=Cloudflare TLS Issuing ECC CA 3
+        Validity
+            Not Before: Nov 24 23:48:34 2026 GMT
+            Not After : Feb 22 23:53:08 2027 GMT
+        Subject: CN=example.com
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit field, 128 bit security level)
+                pub:
+                    04:2b:55:c7:96:a7:bc:4f:f5:f9:ea:a7:ee:97:a7:0e:
+                    60:7a:3f:6f:39:4d:37:4b:4d:d2:26:3a:c9:88:ff:1b:
+                    ff:86:f6:05:fc:ea:e5:5b:c3:b0:49:1e:fc:9b:19:a8:
+                    2d:64:1c:2a:1e:23:b6:d4:12:47:a0:05:f0:4e:84:5d:
+                    f7
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Authority Key Identifier: 
+                83:03:FD:E7:F6:F5:4A:4D:15:41:F4:ED:22:16:D3:32:0A:3E:CA:66
+            Authority Information Access: 
+                CA Issuers - URI:http://i.cf-i.ssl.com/Cloudflare-TLS-I-E3.cer
+                OCSP - URI:http://o.cf-i.ssl.com
+            X509v3 Subject Alternative Name: 
+                DNS:example.com, DNS:*.example.com
+            X509v3 Certificate Policies: 
+                Policy: 2.23.140.1.2.1
+                Policy: 1.3.6.1.4.1.38064.1.3.1.1
+            X509v3 Extended Key Usage: 
+                TLS Web Server Authentication
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://c.cf-i.ssl.com/ae801ed1c55bb579d79208b0d772acfb8cc3a208.crl
+
+            X509v3 Key Usage: critical
+                Digital Signature
+            1.3.6.1.4.1.44363.44: 
+                ..
+            CT Precertificate SCTs: 
+                Signed Certificate Timestamp:
+                    Version   : v1 (0x0)
+                    Log ID    : 46:A2:39:67:C6:0D:B6:46:87:C6:6F:3D:F9:99:94:76:
+                                93:A6:A6:11:20:84:57:D5:55:E7:E3:D0:A1:D9:B6:46
+                    Timestamp : Nov 24 23:58:35.393 2026 GMT
+                    Extensions: none
+                    Signature : ecdsa-with-SHA256
+                                30:45:02:21:00:9A:31:5C:41:09:43:AB:D7:1A:4B:0C:
+                                81:68:5F:9F:98:25:A1:7E:8D:2B:E9:23:63:11:7C:F4:
+                                9C:40:27:2E:29:02:20:1F:94:D0:A5:BC:2D:76:F2:92:
+                                CE:F2:97:64:F4:D6:A6:44:48:BF:3B:1F:15:E3:8F:80:
+                                C2:E1:33:23:11:F5:DB
+                Signed Certificate Timestamp:
+                    Version   : v1 (0x0)
+                    Log ID    : 1C:9F:68:2C:E9:FA:F0:45:69:50:F8:1B:96:8A:87:DD:
+                                DB:32:10:D8:4C:E6:C8:B2:E3:82:52:4A:C4:CF:59:9F
+                    Timestamp : Nov 24 23:58:35.416 2026 GMT
+                    Extensions: none
+                    Signature : ecdsa-with-SHA256
+                                30:46:02:21:00:D4:9D:F9:4A:65:3C:DA:1A:E3:BB:2B:
+                                C9:D2:3D:D8:04:FF:82:FD:DF:BA:4F:78:FB:95:DA:8E:
+                                A8:8C:FD:38:2F:02:21:00:BE:6E:4F:F3:DC:E9:2E:4D:
+                                D3:AC:01:C6:47:18:51:35:D2:1C:AB:07:F7:1A:11:8B:
+                                0D:D8:C0:2B:52:28:71:8B
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value:
+        30:45:02:20:68:66:bd:6f:e1:6e:3c:7a:54:44:89:e5:88:d6:92:25:07:26:f1:a4:
+        39:60:fb:4c:76:dd:b2:45:bb:46:e4:4a:02:21:00:ef:b2:65:cf:b4:e8:07:77:70:
+        7c:d2:5a:ac:57:ef:e8:ca:61:fe:22:d0:1c:c6:a0:4a:95:d3:31:1c:79:eb:e5
+=== data/pem/1.pem
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            31:ee:e8:8a:fb:87:cd:9e:f8:33:66:04:74:3f:9b:27
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C=US, O=SSL Corporation, CN=SSL.com TLS Transit ECC CA R2
+        Validity
+            Not Before: May 29 19:49:45 2025 GMT
+            Not After : May 27 19:49:44 2035 GMT
+        Subject: C=US, O=SSL Corporation, CN=Cloudflare TLS Issuing ECC CA 3
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit field, 128 bit security level)
+                pub:
+                    04:fd:1d:14:14:8e:23:42:93:26:cf:70:d0:89:d7:b1:
+                    1e:72:ac:3e:5d:59:52:81:df:1c:f5:d6:25:b9:d6:77:
+                    07:85:0b:8d:12:b1:2b:3f:40:b9:1f:72:06:e0:ff:40:
+                    52:0a:93:49:f8:c9:71:b0:7e:ee:e0:a3:45:51:18:44:
+                    74
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:0
+            X509v3 Authority Key Identifier: 
+                32:A2:C7:D8:58:8B:FF:7F:C0:3C:F2:55:69:33:EC:CE:CC:1F:BC:97
+            Authority Information Access: 
+                CA Issuers - URI:http://cert.ssl.com/SSL.com-TLS-T-ECC-R2.cer
+            X509v3 Certificate Policies: 
+                Policy: X509v3 Any Policy
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication, TLS Web Server Authentication
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://crls.ssl.com/SSL.com-TLS-T-ECC-R2.crl
+
+            X509v3 Subject Key Identifier: 
+                83:03:FD:E7:F6:F5:4A:4D:15:41:F4:ED:22:16:D3:32:0A:3E:CA:66
+            X509v3 Key Usage: critical
+                Digital Signature, Certificate Sign, CRL Sign
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:64:02:30:64:5b:f7:60:4c:0a:e5:df:aa:71:e8:b5:4c:5b:37:c7:2e:fd:29:14:
+        3f:8f:f4:1a:0e:63:38:ab:67:66:92:d8:8c:2c:40:f1:db:d2:b4:1d:64:c6:39:36:
+        08:53:4e:4e:02:30:28:b0:0d:4e:f5:7e:1b:58:55:1b:a5:51:ce:7b:e4:72:6b:a0:
+        b5:e0:8f:e0:64:a6:40:6e:6d:d1:e7:6f:6f:9a:3e:90:87:ec:b3:fa:40:d4:3f:5e:
+        6f:4d:8a:a7:71:03
+=== data/pem/2.pem
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            60:4d:8a:f8:d0:0b:a8:74:8b:95:58:53:17:2c:5f:2e
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C=US, O=SSL Corporation, CN=SSL.com TLS ECC Root CA 2022
+        Validity
+            Not Before: Oct 21 17:02:23 2022 GMT
+            Not After : Oct 17 17:02:22 2037 GMT
+        Subject: C=US, O=SSL Corporation, CN=SSL.com TLS Transit ECC CA R2
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit field, 192 bit security level)
+                pub:
+                    04:64:e7:7d:99:03:53:5c:91:1e:ea:f8:d8:23:ad:a1:
+                    bf:2c:e2:63:89:ef:28:68:f6:ed:d7:f0:ec:ab:68:ae:
+                    77:2b:e4:76:97:1b:50:eb:db:59:28:2d:6f:b8:36:b9:
+                    ab:8d:97:ca:4c:22:9e:ee:89:d9:02:3f:fd:7a:73:3a:
+                    90:8d:2b:cc:2f:3a:37:83:da:0d:b4:2d:45:1b:73:72:
+                    09:65:5f:78:21:3d:e7:8b:66:3f:47:fd:09:29:d6:14:
+                    0f
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:1
+            X509v3 Authority Key Identifier: 
+                89:8F:2F:A3:E8:2B:A0:14:54:7B:F3:56:B8:26:5F:67:38:0B:9C:D0
+            Authority Information Access: 
+                CA Issuers - URI:http://cert.ssl.com/SSLcom-TLS-Root-2022-ECC.cer
+            X509v3 Certificate Policies: 
+                Policy: X509v3 Any Policy
+                  CPS: https://www.ssl.com/repository
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication, TLS Web Server Authentication
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://crls.ssl.com/SSLcom-TLS-Root-2022-ECC.crl
+
+            X509v3 Subject Key Identifier: 
+                32:A2:C7:D8:58:8B:FF:7F:C0:3C:F2:55:69:33:EC:CE:CC:1F:BC:97
+            X509v3 Key Usage: critical
+                Digital Signature, Certificate Sign, CRL Sign
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:66:02:31:00:b8:4a:42:3e:7b:67:2d:b3:59:d3:37:d3:02:46:29:7d:ef:3e:b6:
+        e1:6c:4b:02:9f:78:85:3e:ed:35:91:8f:64:b7:bd:62:22:c8:cb:38:0a:a9:6f:db:
+        13:46:f6:87:d0:02:31:00:af:57:95:cc:45:cb:a7:03:29:50:68:24:1c:e0:9f:c6:
+        c1:1d:69:ef:2a:cf:0b:40:d1:59:67:b2:2c:09:10:5a:2e:58:96:d6:bd:0f:19:57:
+        ef:84:05:16:4b:05:08:fd
+=== data/pem/3.pem
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            17:3d:ca:60:ea:9f:8e:10:26:da:fc:d7:28:10:e4:8e
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: C=GB, ST=Greater Manchester, L=Salford, O=Comodo CA Limited, CN=AAA Certificate Services
+        Validity
+            Not Before: Aug  1 00:00:00 2025 GMT
+            Not After : Dec 31 23:59:59 2028 GMT
+        Subject: C=US, O=SSL Corporation, CN=SSL.com TLS ECC Root CA 2022
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit field, 192 bit security level)
+                pub:
+                    04:45:29:35:73:fa:c2:b8:23:ce:14:7d:a8:b1:4d:a0:
+                    5b:36:ee:2a:2c:53:c3:60:09:35:b2:24:66:26:69:c0:
+                    b3:95:d6:5d:92:40:19:0e:c6:a5:13:70:f4:ef:12:51:
+                    28:5d:e7:cc:bd:f9:3c:85:c1:cf:94:90:c9:2b:ce:92:
+                    42:58:59:67:fd:94:27:10:64:8c:4f:04:b1:4d:49:e4:
+                    7b:4f:9b:f5:e7:08:f8:03:88:f7:a7:c3:92:4b:19:54:
+                    81
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Authority Key Identifier: 
+                A0:11:0A:23:3E:96:F1:07:EC:E2:AF:29:EF:82:A5:7F:D0:30:A4:B4
+            X509v3 Subject Key Identifier: 
+                89:8F:2F:A3:E8:2B:A0:14:54:7B:F3:56:B8:26:5F:67:38:0B:9C:D0
+            X509v3 Key Usage: critical
+                Digital Signature, Certificate Sign, CRL Sign
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:2
+            X509v3 Extended Key Usage: 
+                TLS Web Server Authentication, TLS Web Client Authentication
+            X509v3 Certificate Policies: 
+                Policy: 2.23.140.1.1
+                Policy: 2.23.140.1.2.1
+                Policy: 2.23.140.1.2.2
+                Policy: 2.23.140.1.2.3
+                Policy: 1.3.6.1.4.1.38064.1.3.1.1
+                Policy: 1.3.6.1.4.1.38064.1.3.1.2
+                Policy: 1.3.6.1.4.1.38064.1.3.1.3
+                Policy: 1.3.6.1.4.1.38064.1.3.1.4
+                Policy: 1.3.6.1.4.1.38064.1.3.1.5
+                Policy: 1.3.6.1.4.1.38064.1.3.1.6
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://crl.comodoca.com/AAACertificateServices.crl
+
+            Authority Information Access: 
+                OCSP - URI:http://ocsp.comodoca.com
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        43:e5:70:fb:4b:ee:24:3c:f0:38:28:86:cb:de:46:c3:2b:2b:9c:60:58:00:57:5b:
+        6b:e8:d0:4e:45:d8:be:42:56:1a:d2:03:d7:17:f2:52:12:9f:f2:d6:6e:a7:05:11:
+        a6:43:a8:54:1f:bd:66:fb:11:d7:90:59:f0:e4:99:ad:1c:3c:52:1d:f6:43:3e:9b:
+        61:a9:5e:dc:f6:7c:d2:2c:c0:86:50:30:49:64:74:3c:3e:cc:43:13:14:c5:8f:5b:
+        d8:6b:02:bd:26:fc:cf:55:e0:27:17:cc:a1:94:91:44:24:d5:81:60:e1:b9:ae:d6:
+        07:63:01:76:d3:7e:03:cf:33:a1:77:58:fc:f8:55:9e:8c:74:35:96:cc:c5:77:42:
+        49:67:36:ca:88:d4:10:ed:c0:c1:c1:84:71:32:fd:f8:8d:70:e8:0f:3d:a2:73:50:
+        d1:22:9f:19:7b:3f:5f:3e:94:6a:34:fc:9b:48:07:d4:1b:5d:51:46:ee:af:76:81:
+        df:e9:f4:cc:9f:d4:ee:ed:f9:0c:a8:86:bf:99:a6:34:6f:35:95:d6:6b:5a:30:53:
+        27:54:fd:7f:15:48:5a:69:9b:4d:5c:d9:bf:28:0d:32:d5:2e:99:2b:39:0d:e9:65:
+        8e:19:49:02:27:40:b1:37:3e:e6:20:81:26:6a:91:16

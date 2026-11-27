@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTPS 这一路：从 URL 到加密的 HTTP · DeconstruX</title>
+<meta name="description" content="把一次 HTTPS 请求拆成七层：URL 与 DNS、TCP 三次握手、TLS 1.3 握手、证书链、HTTP/1.1 到 HTTP/3。四个可交互演示，全部离线运行。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d12'/%3E%3Crect x='8' y='14' width='16' height='12' rx='2' fill='none' stroke='%23f2b544' stroke-width='2'/%3E%3Cpath d='M12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%23f2b544' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">DX</span><span class="brand-slash">/</span><span class="brand-name">https-stack</span></a>
+  <nav class="topnav" aria-label="章节">
+    <a href="#layers">分层</a>
+    <a href="#naming">命名</a>
+    <a href="#tcp">TCP</a>
+    <a href="#encap">封装</a>
+    <a href="#tls">TLS</a>
+    <a href="#certs">证书</a>
+    <a href="#http">HTTP</a>
+    <a href="#timeline">时间线</a>
+  </nav>
+  <a class="topbar-link" href="https://github.com/DeconstruX/https-stack">GitHub</a>
+</header>
+
+<main id="top">
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">DECONSTRUX · 协议栈 01</p>
+      <h1><span class="hero-title-main">HTTPS 这一路：</span><span class="hero-title-sub">从 URL 到加密的 HTTP</span></h1>
+      <p class="hero-sub">地址栏里敲下回车，到屏幕上出现第一行字，中间到底发生了什么？</p>
+      <p class="hero-lede">
+        一个绿色小锁背后，是名字解析、三次握手、临时密钥、一张证书链，
+        以及一条被切成帧的 HTTP 消息。这一页按顺序把它们拆开，
+        每一层都给出可点击的演示和具体字节数。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#layers">从分层开始 →</a>
+        <a class="btn" href="#tls">直接玩 TLS 握手</a>
+        <a class="btn" href="https://github.com/DeconstruX/https-stack">查看源码</a>
+      </div>
+      <dl class="stats">
+        <div><dt>协议版本</dt><dd>TLS 1.3</dd></div>
+        <div><dt>首次握手</dt><dd>1<span> RTT</span></dd></div>
+        <div><dt>实测证书链</dt><dd>4<span> 张</span></dd></div>
+        <div><dt>一个请求</dt><dd>166<span> B 线上</span></dd></div>
+      </dl>
+    </div>
+
+    <figure class="hero-figure">
+      <svg class="hero-stack" viewBox="0 0 560 410" role="img" aria-label="一个 HTTPS 请求被以太网、IP、TCP、TLS 依次封装，HTTP 内容在 TLS 中是密文">
+        <defs>
+          <linearGradient id="glow" x1="0" x2="1">
+            <stop offset="0" stop-color="#f2b544" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#7dd3fc" stop-opacity=".06"/>
+          </linearGradient>
+        </defs>
+        <rect x="28" y="28" width="504" height="330" rx="16" fill="url(#glow)" stroke="rgba(255,255,255,.14)"/>
+        <text x="48" y="52" fill="#98a2b3" font-family="monospace" font-size="10">ETHERNET 帧 · 166 B</text>
+        <rect x="44" y="62" width="472" height="278" rx="12" fill="none" stroke="rgba(125,211,252,.35)"/>
+        <text x="60" y="82" fill="#7dd3fc" font-family="monospace" font-size="10">IPv4 包 · 148 B</text>
+        <rect x="60" y="92" width="440" height="232" rx="10" fill="none" stroke="rgba(52,211,153,.35)"/>
+        <text x="76" y="112" fill="#34d399" font-family="monospace" font-size="10">TCP 段 · 128 B</text>
+        <rect x="76" y="122" width="408" height="186" rx="10" fill="rgba(242,181,68,.06)" stroke="rgba(242,181,68,.55)"/>
+        <text x="92" y="142" fill="#f2b544" font-family="monospace" font-size="10">TLS 1.3 记录 · 96 B</text>
+        <path d="M92 156 h12 v10 h-12 z M95 156 v-5 a3 3 0 0 1 6 0 v5" fill="none" stroke="#f2b544" stroke-width="1.6"/>
+        <text x="112" y="165" fill="#f2b544" font-family="monospace" font-size="9">AEAD 加密</text>
+        <rect x="92" y="178" width="376" height="112" rx="8" fill="rgba(251,113,133,.08)" stroke="rgba(251,113,133,.45)" stroke-dasharray="4 4"/>
+        <text x="108" y="200" fill="#fb7185" font-family="monospace" font-size="10">HTTP 请求 · 74 B（密文）</text>
+        <text x="108" y="222" fill="#ece9e2" font-family="monospace" font-size="11">GET / HTTP/1.1</text>
+        <text x="108" y="240" fill="#98a2b3" font-family="monospace" font-size="10">Host: example.com</text>
+        <text x="108" y="256" fill="#98a2b3" font-family="monospace" font-size="10">User-Agent: curl/8.7.1</text>
+        <text x="108" y="272" fill="#6b7280" font-family="monospace" font-size="9">路径、头、Cookie 都在这里</text>
+        <text x="44" y="334" fill="#6b7280" font-family="monospace" font-size="9">逐层加头：14 B 以太网 + 20 B IP + 32 B TCP + 22 B TLS</text>
+        <text x="44" y="350" fill="#6b7280" font-family="monospace" font-size="9">每一跳都能读外层头；只有两端持有 TLS 密钥</text>
+      </svg>
+      <figcaption>信封套信封：外层负责送达，最里面的 HTTP 才被加密。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ───────────────────────── roadmap ───────────────────────── -->
+  <section class="roadmap" aria-label="阅读路线">
+    <div class="roadmap-part">
+      <p class="part-tag">原理 · 先把路铺好</p>
+      <h2>它是怎么走到的</h2>
+      <ol>
+        <li>七层与四层</li>
+        <li>URL 与 DNS</li>
+        <li>TCP 三次握手</li>
+        <li>逐层封装</li>
+      </ol>
+    </div>
+    <div class="roadmap-part">
+      <p class="part-tag">实践 · 再把门锁上</p>
+      <h2>它为什么是安全的</h2>
+      <ol>
+        <li>TLS 1.3 握手</li>
+        <li>证书链校验</li>
+        <li>HTTP/1.1 → 2 → 3</li>
+        <li>CDN、HSTS 与攻击</li>
+        <li>一次完整时间线</li>
+      </ol>
+    </div>
+    <p class="roadmap-note">所有演示都在本地运行，不需要网络。示例数据来自一次真实的 example.com 抓包；无法稳定复现的毫秒数会明确标注“示例”。</p>
+  </section>
+
+  <p class="part-divider"><span>原理 · 它是怎么走到的</span></p>
+
+  <!-- ───────────────────────── 01 layers ───────────────────────── -->
+  <section class="section" id="layers">
+    <header class="section-head">
+      <p class="section-num">01</p>
+      <div>
+        <h2>先把路径切成层</h2>
+        <p class="section-lede">OSI 七层是教学模型，真实互联网用的是 TCP/IP 四层。每一层只解决一个问题，再把剩下的交给下一层。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-wide-left">
+      <div class="prose">
+        <p>数据从浏览器出发，先要找到“哪台机器”（IP），再找到“哪个进程”（端口），还要保证字节不丢不乱（TCP），最后才是“这个请求是什么意思”（HTTP）。把这些职责分开，任何一层换实现都不必重写其他层。</p>
+        <p>OSI 把网络分成七层；TCP/IP 把它们压成四层：应用、传输、网络、链路。表示层和会话层在现代协议里大多由应用自己完成，所以没有单独出现。</p>
+        <p>每往下一层，就多一段头部。头部是给那一层的对端看的：链路层看 MAC，路由器看 IP，操作系统看端口，只有应用才关心里面的 <code>GET /</code>。</p>
+        <p>加密不是“整条路都看不见”。TLS 只在两个端点之间生效：你的浏览器和 TLS 终止点（源站或 CDN 边缘）。中间路由器仍然能读 IP 和 TCP 头，也仍然能看见 TLS 握手里的 SNI。</p>
+        <p class="side-note">OSI 的“层”是概念边界，不是代码里的严格分层。比如 QUIC 把 TLS 1.3 握手直接嵌进传输层，HTTP/3 再跑在 QUIC 的流上。</p>
+      </div>
+      <div class="card">
+        <p class="mini-label" style="font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.08em;margin:0 0 8px">TLS 站在哪</p>
+        <div class="tls-position" aria-label="TLS 位于传输层与应用层之间">
+          <div class="pos-box"><b>HTTP</b>应用语义</div>
+          <div class="pos-box tls"><b>TLS</b>加密 / 身份</div>
+          <div class="pos-box"><b>TCP</b>可靠字节流</div>
+          <div class="pos-box"><b>IP</b>寻址路由</div>
+          <div class="pos-box"><b>链路</b>帧与介质</div>
+        </div>
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.75">TLS 不属于 OSI 的某一层。它架在可靠传输之上，为应用协议提供加密与身份认证；HTTP/3 则把它搬进了 QUIC。</p>
+      </div>
+    </div>
+
+    <div class="table-scroll" style="margin-top:24px">
+      <table class="stack-table">
+        <caption class="caption" style="text-align:left;padding:0 0 8px">七层模型与 TCP/IP 的对应；最后一列是这一层实际添加的东西。</caption>
+        <thead><tr><th>#</th><th>OSI</th><th>TCP/IP</th><th>这一层加什么</th><th>数据单元</th><th>例子</th></tr></thead>
+        <tbody id="layerTable"></tbody>
+      </table>
+    </div>
+
+    <h3 style="font-family:var(--serif);font-weight:400;font-size:23px;margin:30px 0 6px">每一跳，谁看得见什么</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>路径段</th><th>明文可见</th><th>密文</th></tr></thead>
+        <tbody id="plainTable"></tbody>
+      </table>
+    </div>
+    <p class="section-foot">关键区别：TLS 保护的是“内容”，不是“你在和谁通信”。IP、端口、包大小、时间、SNI 仍然暴露给路径上的观察者。</p>
+  </section>
+
+  <!-- ───────────────────────── 02 naming ───────────────────────── -->
+  <section class="section" id="naming">
+    <header class="section-head">
+      <p class="section-num">02</p>
+      <div>
+        <h2>URL 是地址，DNS 是电话簿</h2>
+        <p class="section-lede">浏览器先拆 URL，拿到主机名；再把主机名换成 IP。加密要等连接建立之后才开始。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="demo-head"><span>拆一个 URL</span><span class="demo-readout">点击任意片段看说明</span></div>
+        <label class="caption" for="urlInput" style="display:block;margin-top:10px">输入一个 URL（不会发起请求）</label>
+        <input class="url-input" id="urlInput" type="text" value="https://example.com:443/a/b?x=1&amp;lang=zh#top" spellcheck="false" aria-label="输入 URL">
+        <div class="url-line" id="urlLine" aria-live="polite"></div>
+        <ul class="url-parts" id="urlParts"></ul>
+        <p class="caption" id="urlNote">scheme 决定用哪种协议；authority 里的主机名是后面 DNS 与证书校验的对象。</p>
+      </div>
+
+      <div class="card">
+        <div class="demo-head"><span>DNS 解析阶梯</span><span class="demo-readout" id="dnsTotal">累计 <b>0.0</b> ms</span></div>
+        <div class="dns-ladder" id="dnsLadder" role="list" aria-label="DNS 解析步骤"></div>
+        <div class="dns-detail" id="dnsDetail" aria-live="polite"></div>
+        <div class="controls" style="margin-top:9px">
+          <button class="btn btn-small" id="dnsPrev" type="button">上一步</button>
+          <button class="btn btn-small btn-solid" id="dnsNext" type="button">下一步</button>
+          <button class="btn btn-small btn-ghost" id="dnsReset" type="button">重播</button>
+        </div>
+        <p class="caption">毫秒是示例值：真实耗時取决于缓存、anycast 距离和解析器负载。</p>
+      </div>
+    </div>
+
+    <div class="grid grid-wide-left" style="margin-top:22px">
+      <div class="prose">
+        <p>URL 的 <code>scheme</code> 是 <code>https</code> 时，浏览器默认连 443 端口，并在 TCP 之上启动 TLS。主机名后面的路径、查询串和片段各有归属：路径和查询会进 HTTP 请求，片段只留在浏览器里。</p>
+        <p>DNS 是一个分布式数据库。你的机器只跑一个 <b>stub resolver</b>，它把问题交给配置的<b>递归解析器</b>；递归解析器从根服务器开始，逐级问 .com 的 TLD 服务器，最后问到域名的<b>权威服务器</b>。</p>
+        <p><code>A</code> 记录给 IPv4，<code>AAAA</code> 给 IPv6，<code>CNAME</code> 是别名，<code>NS</code> 指出谁来回答这个区。每条记录带 TTL：解析器在这段时间内可以直接复用缓存，不必再问。</p>
+        <p>解析结果可能有好几个 IP。浏览器会按 Happy Eyeballs 之类的策略尝试 IPv6/IPv4，谁先连上就用谁。DNS 本身默认是明文的 UDP/53，路径上能看到你查了什么；DoH 把查询塞进 HTTPS，只隐藏“查询内容”，不隐藏“你连了解析器”。</p>
+        <p>主机名还会出现在 TLS 的 SNI 扩展里，让同一 IP 上的虚拟主机选对证书。SNI 默认明文；ECH（Encrypted Client Hello）尝试把整个 ClientHello 加密，但需要客户端、DNS 和服务器一起支持。本次抓包的服务器明确返回 <code>ECH: NOT CONFIGURED</code>。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>抓到的记录</span><span class="demo-readout">dig · <b>example.com</b></span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>名字</th><th>类型</th><th>值</th></tr></thead>
+            <tbody id="dnsRecords"></tbody>
+          </table>
+        </div>
+        <p class="caption" id="dnsSource">来自 <code>dig +noall +answer</code> 的实测快照；TTL 会随时间递减。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 03 tcp ───────────────────────── -->
+  <section class="section" id="tcp">
+    <header class="section-head">
+      <p class="section-num">03</p>
+      <div>
+        <h2>TCP：先握手，再送一条可靠的字节流</h2>
+        <p class="section-lede">TLS 需要一条不丢、不乱、按顺序的通道，TCP 提供它。代价是建立连接要先花一个往返。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-wide-left">
+      <div class="prose">
+        <p>握手只交换三件事：双方的起始序号、各自的接收窗口、以及一些选项（MSS、SACK、时间戳、窗口缩放）。序号不是从 0 开始，而是各自随机选一个，避免旧连接的迷路包被误认。</p>
+        <pre class="formula">SYN      seq=1000                 →   客户端：我从 1000 开始
+SYN-ACK  seq=5000  ack=1001      ←   服务器：我从 5000 开始，收到 1000
+ACK      seq=1001  ack=5001      →   客户端：收到 5000</pre>
+        <p>SYN 和 FIN 各消耗一个序号，纯 ACK 不消耗。之后每个数据字节都让序号加一。接收方用确认号告诉对方“下一个想要第几号字节”，丢了就从这里重传。</p>
+        <p><b>MSS</b> 是单个段能承载的最大应用字节数。以太网 MTU 通常是 1500，减去 20 字节 IP 头和 20 字节 TCP 头，得到 1460。路径上某段 MTU 更小时，靠路径 MTU 发现或分片处理。</p>
+        <p><b>拥塞控制</b>决定一次能有多少数据在途。慢启动从约 10 个 MSS 开始，每个 RTT 翻倍，到阈值后改成每个 RTT 加一个 MSS；丢包时窗口减半。它不关心“网页长什么样”，只关心网络有没有堵。</p>
+        <p>这也解释了 TCP 的队头阻塞：一个段丢了，后面已经到达的字节也要等在接收缓冲区里，直到缺口补上。HTTP/2 的多路复用仍然跑在一条 TCP 上，所以一个丢包会同时拖住所有流。</p>
+        <p class="side-note">HTTP/3 改用 QUIC（UDP）：把可靠性、流控、多路复用和 TLS 1.3 都放进用户态，每条流独立重传。它绕开的不是“可靠性”，而是“所有流共享一个 TCP 序号空间”这件事。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>三次握手</span><span class="demo-readout">1 RTT · MSS <b>1460</b></span></div>
+        <div class="hand-grid" id="handshakeGrid"></div>
+        <p class="caption">箭头上的序号是示例账本：客户端 ISN=1000，服务器 ISN=5000。实际 ISN 是随机数。</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:22px">
+      <div class="card">
+        <div class="demo-head"><span>序号账本</span><span class="demo-readout">一个 74 B 的请求</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>事件</th><th>seq</th><th>ack</th><th>载荷</th><th>下一个 seq</th></tr></thead>
+            <tbody id="seqTable"></tbody>
+          </table>
+        </div>
+        <p class="caption">SYN/FIN 各占 1 个序号；数据按字节数推进。纯 ACK 只更新确认号。</p>
+      </div>
+      <div class="card cwnd-card">
+        <div class="demo-head"><span>拥塞窗口（示意）</span><span class="demo-readout">ssthresh <b>64</b> MSS</span></div>
+        <canvas id="cwndCanvas" height="220" role="img" aria-label="拥塞窗口随 RTT 先翻倍后线性增长，丢包时减半"></canvas>
+        <p class="caption">慢启动 → 拥塞避免 → 丢包减半。真实实现还有 CUBIC/BBR 等不同算法，这里只画教科书形状。</p>
+      </div>
+    </div>
+    <p class="section-foot">BDP = 带宽 × RTT。100 Mbps × 50 ms ≈ 625 KB；窗口太小，链路再宽也喂不满。</p>
+  </section>
+
+  <p class="part-divider"><span>实践 · 把信封一层层拆开</span></p>
+
+  <!-- ───────────────────────── 04 encapsulation ───────────────────────── -->
+  <section class="section" id="encap">
+    <header class="section-head">
+      <p class="section-num">04</p>
+      <div>
+        <h2>封装浏览器：一个请求的五层信封</h2>
+        <p class="section-lede">点击任意一层，看看它的头部字段、字节数，以及这一层在路径上是明文还是密文。</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="tabs" id="encapTabs" role="tablist" aria-label="选择协议层"></div>
+      <div class="encap-grid">
+        <div>
+          <p class="demo-readout" id="encapReadout" style="margin:0 0 4px">线上 <b>166</b> B · HTTP <b>74</b> B · 开销 <b>92</b> B</p>
+          <div class="byte-bar" id="byteBar" aria-hidden="true"></div>
+          <div class="byte-legend" id="byteLegend"></div>
+          <div class="encap-stack" id="encapStack" aria-label="嵌套的协议层"></div>
+          <p class="caption">点击嵌套框或上方标签切换。外层的头逐跳可见，最里面的 HTTP 在 TLS 密文里。</p>
+        </div>
+        <div>
+          <div class="layer-title">
+            <h3 id="encapTitle">TLS 1.3</h3>
+            <span class="badge badge-meta" id="encapBadge">元数据可见</span>
+          </div>
+          <p class="caption" id="encapSummary" style="margin:2px 0 10px"></p>
+          <div class="table-scroll">
+            <table class="field-table">
+              <thead><tr><th>字段</th><th>字节</th><th>值</th><th>可见性</th><th>说明</th></tr></thead>
+              <tbody id="encapFields"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="section-foot">注意 TLS 层：记录头（类型、版本、长度）是可见的元数据，真正的内容才是密文。握手阶段的 ClientHello 更特殊——SNI 以明文出现。</p>
+  </section>
+
+  <!-- ───────────────────────── 05 tls ───────────────────────── -->
+  <section class="section" id="tls">
+    <header class="section-head">
+      <p class="section-num">05</p>
+      <div>
+        <h2>TLS 1.3：一个往返，换一把只属于这次会话的钥匙</h2>
+        <p class="section-lede">客户端先给公钥，服务器回公钥和证书；双方各自算出同一个共享秘密，然后所有内容都加密。</p>
+      </div>
+    </header>
+
+    <div class="card" style="padding-bottom:14px">
+      <div class="demo-head">
+        <span>握手步进器</span>
+        <span class="demo-readout">第 <b id="tlsStepCount">1</b> / 10 步 · <b id="tlsModeLabel">1-RTT 完整握手</b></span>
+      </div>
+      <div class="mode-toggle" id="tlsModes" role="group" aria-label="握手模式"></div>
+      <div class="tls-layout">
+        <div class="tls-canvas-wrap">
+          <canvas id="tlsCanvas" height="404" role="img" aria-label="TLS 1.3 客户端与服务器之间的消息时序图"></canvas>
+          <div class="controls">
+            <button class="btn btn-small" id="tlsPrev" type="button">上一步</button>
+            <button class="btn btn-small btn-solid" id="tlsNext" type="button">下一步</button>
+            <button class="btn btn-small" id="tlsPlay" type="button" aria-pressed="false">自动播放</button>
+            <button class="btn btn-small btn-ghost" id="tlsReset" type="button">重置</button>
+            <span class="caption" style="margin:0 0 0 auto">琥珀 = 明文 · 天蓝 = 密文</span>
+          </div>
+        </div>
+        <div class="tls-detail" id="tlsDetail" aria-live="polite"></div>
+      </div>
+      <p class="caption" id="tlsModeNote">首次连接没有 PSK，必须走完整握手；应用数据要等一个往返才能发出。</p>
+      <p class="caption">兼容中间盒的 ChangeCipherSpec 记录没有画出；TLS 1.3 的密钥派生不依赖它。0-RTT 恢复也不发送 Certificate / CertificateVerify，身份来自 PSK。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:22px">
+      <div class="prose">
+        <p>TLS 1.3 的握手只有一轮往返。客户端在 <code>ClientHello</code> 里带上 <code>key_share</code>（比如 X25519 的公钥）、支持的套件、ALPN 和 SNI；服务器在 <code>ServerHello</code> 里回自己的公钥并选定套件。双方各自用 ECDHE 算出同一个共享秘密，谁也没有在网络上发送它。</p>
+        <p>从 <code>ServerHello</code> 之后，服务器发的 <code>EncryptedExtensions</code>、<code>Certificate</code>、<code>CertificateVerify</code>、<code>Finished</code> 全部加密。路径上的观察者只看得到密文长度和时序，看不到证书内容。</p>
+        <p><b>1-RTT</b> 指应用数据要等一个往返；<b>0-RTT</b> 用上次会话的 PSK 抢跑，客户端在 <code>ServerHello</code> 之前就发请求。快，但早期数据没有前向保密，而且可能被重放——只适合幂等请求。</p>
+        <p><b>前向保密</b>来自每次连接新生成的 ECDHE 私钥。服务器长期私钥以后泄露，也不能解密过去录下的流量。0-RTT 的早期数据是例外：它只由 PSK 派生。</p>
+        <p><b>AEAD</b> 把加密和完整性合成一步。AES-GCM 或 ChaCha20-Poly1305 的认证标签让任何一位篡改都导致解密失败，不需要再单独算 MAC。</p>
+        <p class="side-note">HKDF 不是加密，而是“把共享秘密扩展成多把用途不同的钥匙”的配方：Extract 收集熵，Expand 按标签派生 key 与 iv。下面的表把六步压缩成概念，真实的 transcript hash 每一步都不同。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>密钥表（概念级）</span><span class="demo-readout">HKDF + transcript</span></div>
+        <div class="table-scroll">
+          <table class="key-table">
+            <thead><tr><th>阶段</th><th>公式</th><th>产出</th></tr></thead>
+            <tbody id="keyTable"></tbody>
+          </table>
+        </div>
+        <p class="caption">真实实现还涉及 early secret、resumption master secret 等分支；这里只保留主干，避免把页面变成 RFC 抄写。</p>
+      </div>
+    </div>
+    <p class="section-foot">消息大小来自 curl/openssl 抓包：ClientHello 316 B、ServerHello 122 B、Certificate 3688 B；整次握手读 5072 B、写 1654 B。</p>
+  </section>
+
+  <!-- ───────────────────────── 06 certs ───────────────────────── -->
+  <section class="section" id="certs">
+    <header class="section-head">
+      <p class="section-num">06</p>
+      <div>
+        <h2>证书链：把“这是 example.com”签成一个可验证的声明</h2>
+        <p class="section-lede">服务器不只出示一张证书，而是一条链。浏览器从叶证书往上走，直到落在本地信任库里的一棵根。</p>
+      </div>
+    </header>
+
+    <div class="prose">
+        <p><b>叶证书</b>属于站点，Subject 的 CN 和 SAN（Subject Alternative Name）列出它覆盖的主机名。现代浏览器只看 SAN，不再看 CN。通配符 <code>*.example.com</code> 只匹配一级标签，不匹配 <code>example.com</code> 本身，也不匹配 <code>a.b.example.com</code>。</p>
+        <p><b>中间证书</b>由根签发，替根分担日常签发工作；服务器通常把它和叶证书一起发来。<b>根证书</b>不随连接下发，而是预装在操作系统或浏览器的信任库中。链的每一环都用上一环的公钥验证签名。</p>
+        <p>校验至少包含四件事：主机名是否命中 SAN、每张证书是否在有效期内、Issuer 是否等于上一张的 Subject、链末端是否落到信任锚。浏览器还会检查用途（是否允许 TLS 服务器认证）、吊销状态和证书透明度日志。</p>
+        <p>这次抓到的链有 <b>4 张</b>：叶证书 → Cloudflare 签发 CA → SSL.com Transit CA → SSL.com 根（由 AAA Certificate Services 交叉签名）。所以最后一张不是自签名，而是通向另一个信任锚。</p>
+        <p><b>吊销</b>有两种传统方式：CRL 是一份被吊销证书的列表，OCSP 是在线问“这张还有效吗”。OCSP 有隐私和可用性问题，实践中常用 <b>stapling</b>：服务器替客户端去问，把签名后的结果随握手一起发来。</p>
+        <p><b>证书固定（pinning）</b>把某张证书或公钥写死。它能缩小误签发的影响，但轮换不当时会让整个 App 无法连接。Web 的 HPKP 因为风险太高已经废弃；移动端更常见的是固定中间 CA 或备份公钥。</p>
+        <p class="side-note">本页的“签名链”检查验证的是 Issuer/Subject 的声明链接，以及抓包时 openssl 的验证结果；真正的签名验算需要签发者公钥，由浏览器/系统库完成。</p>
+    </div>
+
+    <div class="card" style="margin-top:24px">
+        <div class="demo-head"><span>证书链检查器</span><span class="demo-readout" id="certPresetLabel">实测链</span></div>
+        <div class="preset-row" id="certPresets" role="group" aria-label="选择证书场景"></div>
+        <div class="cert-grid">
+          <div class="cert-chain" id="certChain" aria-label="证书链"></div>
+          <div class="cert-detail" id="certDetail"></div>
+        </div>
+        <label class="clock-row"><input type="checkbox" id="clockToggle"> 把校验时钟拨到 2028-06-01（看过期）</label>
+        <div class="verdict" id="certVerdict" role="status"></div>
+        <p class="caption">点击任意证书查看字段；每次切换都会重跑主机名、有效期、链链接和信任锚检查。</p>
+    </div>
+    <p class="section-foot">证书不是“加密算法”，而是身份声明。TLS 用证书证明“这个公钥属于这个主机名”，再用对应的私钥签握手记录。</p>
+  </section>
+
+  <!-- ───────────────────────── 07 http ───────────────────────── -->
+  <section class="section" id="http">
+    <header class="section-head">
+      <p class="section-num">07</p>
+      <div>
+        <h2>HTTP/1.1 → HTTP/2 → HTTP/3：同一页资源，三种排队方式</h2>
+        <p class="section-lede">HTTP/1.1 靠多条连接，HTTP/2 在一条 TCP 上多路复用，HTTP/3 把流搬进 QUIC，让丢包只影响一条流。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-2">
+      <div class="prose">
+        <p><b>HTTP/1.1</b> 是文本协议：请求行、头、空行、body。连接可以 keep-alive 复用，但同一个连接上一次只能有一个响应在途；浏览器只好对同一主机开多条 TCP 连接。前一个响应慢，后面的请求就排队，这叫应用层队头阻塞。</p>
+        <p><b>HTTP/2</b> 把消息切成二进制帧，给每个请求分配一个 stream id，同一条 TCP 连接上可以交错发送多个流。HPACK 用静态表 + 动态表压缩重复的头，<code>:method GET</code> 这类常见字段只占一个索引字节。</p>
+        <p>但 HTTP/2 仍然跑在一条 TCP 上。一个 TCP 段丢了，内核要等重传补齐，所有 stream 的已到达字节都卡在接收缓冲区里——这是 TCP 级队头阻塞，HTTP/2 自己解决不了。</p>
+        <p><b>HTTP/3</b> 跑在 QUIC 上。QUIC 在 UDP 之上实现可靠传输，但每条 stream 有自己的偏移和重传；一个包丢了，只有包含该包的 stream 等待，其他 stream 继续。QPACK 也把动态表同步放在独立流上，避免压缩状态互相阻塞。QUIC 还支持 0-RTT 会话恢复，和 TLS 一样要承担早期数据的重放风险。</p>
+        <p>代价是：UDP 在部分网络会被限速或阻断；QUIC 在用户态实现，CPU 开销更高；中间盒的可见性更差。HTTP/3 通常通过 <code>Alt-Svc</code> 发现，浏览器先走 HTTP/2，再尝试升级。</p>
+      </div>
+      <div class="card code-switch">
+        <div class="demo-head"><span>同一个请求，三种写法</span><span class="demo-readout">点击切换</span></div>
+        <div class="tabs" id="httpCodeTabs" role="tablist" aria-label="选择 HTTP 版本">
+          <button class="tab active" type="button" data-http="h1" role="tab" aria-selected="true">HTTP/1.1</button>
+          <button class="tab" type="button" data-http="h2" role="tab" aria-selected="false">HTTP/2</button>
+          <button class="tab" type="button" data-http="h3" role="tab" aria-selected="false">HTTP/3</button>
+        </div>
+        <pre class="code" id="httpCode" aria-live="polite"></pre>
+        <p class="caption" id="httpCodeNote">HTTP/1.1 的头是逐行文本；HTTP/2 把同样的语义压成伪头 + HPACK 索引。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <div class="demo-head">
+        <span>6 个资源的加载时间线</span>
+        <span class="demo-readout">完成：<b id="httpFinish">—</b></span>
+      </div>
+      <div class="controls" style="margin:8px 0 4px">
+        <label class="range">丢包率 <input id="lossRange" type="range" min="0" max="8" step="0.5" value="0"><output id="lossOut">0%</output></label>
+        <label class="range">RTT <input id="rttRange" type="range" min="20" max="200" step="10" value="60"><output id="rttOut">60 ms</output></label>
+        <span class="http-legend"><i style="background:var(--amber)"></i>HTML <i style="background:var(--sky)"></i>CSS <i style="background:var(--green)"></i>JS <i style="background:var(--rose)"></i>图片/字体 <i style="background:#c084fc"></i>JSON</span>
+      </div>
+      <canvas id="httpCanvas" height="330" role="img" aria-label="HTTP/1.1、HTTP/2、HTTP/3 加载同样六个资源的瀑布图"></canvas>
+      <div class="http-readouts" id="httpReadouts"></div>
+      <p class="caption" id="httpSimNote"></p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:22px">
+      <div class="card">
+        <div class="demo-head"><span>HTTP/2 帧</span><span class="demo-readout">9 B 帧头</span></div>
+        <div class="table-scroll">
+          <table class="frame-table">
+            <thead><tr><th>类型</th><th>流</th><th>长度</th><th>作用</th></tr></thead>
+            <tbody id="h2Frames"></tbody>
+          </table>
+        </div>
+        <p class="caption">帧头 = 24 位长度 + 8 位类型 + 8 位标志 + 31 位 stream id。所有帧共享一条连接。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>HTTP/3 流</span><span class="demo-readout">QUIC / UDP</span></div>
+        <div class="table-scroll">
+          <table class="frame-table">
+            <thead><tr><th>帧</th><th>长度</th><th>作用</th></tr></thead>
+            <tbody id="h3Frames"></tbody>
+          </table>
+        </div>
+        <p class="caption">每个 STREAM 帧带自己的 stream id 和偏移；丢包只影响所在流。</p>
+      </div>
+    </div>
+    <p class="section-foot">演示把 HTTP/1.1 限制为 2 条连接，以便看清排队；真实浏览器通常对同一主机开约 6 条。带宽、服务器处理时间也是简化值。</p>
+  </section>
+
+  <!-- ───────────────────────── 08 edge ───────────────────────── -->
+  <section class="section" id="edge">
+    <header class="section-head">
+      <p class="section-num">08</p>
+      <div>
+        <h2>CDN、TLS 终止与那些“锁还在但不安全”的时刻</h2>
+        <p class="section-lede">加密止于 TLS 终止点。之后谁能看到明文，取决于架构和配置。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-wide-left">
+      <div class="prose">
+        <p><b>反向代理</b>站在服务器前面，替它接收连接、做负载均衡和缓存。<b>CDN</b> 把反向代理放到离用户更近的边缘节点。它们通常在这里做 <b>TLS 终止</b>：边缘持有证书私钥，解密后看到完整的 HTTP 请求。</p>
+        <p>这并不等于“不安全”，但信任边界变了：边缘运营商能看到明文；边缘到源站这一段是否再加密，是另一个独立配置。很多架构会在回源时再建一条 TLS，或者走专线/内网。</p>
+        <p><b>HSTS</b> 让浏览器记住“这个域只走 HTTPS”。第一次访问仍可能走 http，所以有 preload 列表；提交容易，退出很慢。<b>混合内容</b>指 HTTPS 页面里加载 http:// 的脚本、样式或图片；现代浏览器会直接阻断主动混合内容。</p>
+        <p>证书校验不是万能的：用户可能点“继续访问”；企业代理可能安装了受信任的根；CA 可能误签发。CT 日志让误签发更容易被发现，CAA 记录限制哪些 CA 能为域名签发，监控 CT 日志则是运维的日常工作。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>信任边界</span><span class="demo-readout">逐跳看明文</span></div>
+        <div class="table-scroll">
+          <table class="hop-table">
+            <thead><tr><th>从</th><th>到</th><th>TLS</th><th>这一段能看到什么</th></tr></thead>
+            <tbody id="hopTable"></tbody>
+          </table>
+        </div>
+        <p class="caption">TLS 终止点之后，HTTP 在内存中是明文；是否再次加密取决于回源配置。</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--serif);font-weight:400;font-size:23px;margin:30px 0 8px">常见攻击与对应的防线</h3>
+    <div class="attack-list" id="attackList"></div>
+
+    <div class="grid grid-2" style="margin-top:22px">
+      <div class="card">
+        <div class="demo-head"><span>HSTS 响应头</span><span class="demo-readout">一行就能锁一年</span></div>
+        <pre class="code" style="margin-top:10px">Strict-Transport-Security: max-age=31536000;
+  includeSubDomains; preload</pre>
+        <p class="caption" id="hstsNote" style="margin-top:10px">浏览器在 max-age 秒内把这个域的所有 http 请求在本地改成 https，不发出去。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>混合内容</span><span class="demo-readout">锁在，但页面不纯</span></div>
+        <p style="margin-top:10px;font-size:13px">HTTPS 页面里的 <code>&lt;script src="http://..."&gt;</code> 会让攻击者篡改脚本，从而绕过整页的 HTTPS。图片等被动内容风险较低，但仍会泄露访问。用 CSP 的 <code>upgrade-insecure-requests</code> 或 <code>block-all-mixed-content</code> 收口。</p>
+        <p class="caption" style="margin-top:10px">“地址栏有锁”只说明文档本身来自 HTTPS，不证明页面加载的每个子资源都安全。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 09 timeline ───────────────────────── -->
+  <section class="section" id="timeline">
+    <header class="section-head">
+      <p class="section-num">09</p>
+      <div>
+        <h2>把一次请求摊在时间轴上</h2>
+        <p class="section-lede">从输入 URL 到首屏字节，DNS、TCP、TLS、请求、等待、响应各占一段时间。下面是典型量级，不是同一次请求的逐毫秒记录。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-wide-left">
+      <div class="card">
+        <div class="demo-head"><span>示例请求时间线</span><span class="demo-readout">总计 <b>142</b> ms</span></div>
+        <div class="waterfall" id="waterfall" aria-label="HTTPS 请求各阶段耗时瀑布图"></div>
+        <div class="timeline-total">
+          <span>总耗时 <b>142 ms</b></span>
+          <span>握手字节 <b>5072 / 1654</b></span>
+          <span>响应体 <b>577 B</b></span>
+        </div>
+        <p class="caption" id="timelineNote">DNS/TCP 的毫秒是示例；TLS 握手字节与响应体来自真实抓包。网络抖动会让任何一段变长。</p>
+      </div>
+      <div class="card">
+        <div class="demo-head"><span>本次抓包</span><span class="demo-readout">openssl · curl</span></div>
+        <dl class="meta-grid" id="metaGrid"></dl>
+        <p class="caption">证书链 4 张、TLS 1.3、一个混合密钥交换组；curl 协商到 h2，s_client 本次未协商 ALPN。ECH 未配置，所以 SNI 仍是明文。</p>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:22px">
+      <div class="card">
+        <h3>锁证明了什么</h3>
+        <p>证书链落到受信任的根；SAN 覆盖当前主机名；证书在有效期内；服务器持有对应私钥（CertificateVerify 签名）；握手未被篡改（Finished 的 transcript 校验）。</p>
+      </div>
+      <div class="card">
+        <h3>锁没有证明什么</h3>
+        <p>网站本身可信、没有漏洞、不会卖你的数据；也不隐藏你访问的域名（SNI）、IP、包大小和时序。TLS 保护传输，不保护服务端行为。</p>
+      </div>
+      <div class="card">
+        <h3>为什么还会看到“不安全”</h3>
+        <p>证书过期、主机名不匹配、链缺中间证书、根不在信任库、系统时钟错、企业代理换证书，都会让浏览器拒绝。错误信息不同，原因也不同。</p>
+      </div>
+    </div>
+    <p class="section-foot">命令：<code>openssl s_client -connect example.com:443 -servername example.com -showcerts</code> · <code>curl -v https://example.com/</code> · <code>dig +noall +answer example.com A</code>。这些命令会访问网络；页面本身不需要。</p>
+  </section>
+
+  <!-- ───────────────────────── 10 summary ───────────────────────── -->
+  <section class="section" id="summary">
+    <header class="section-head">
+      <p class="section-num">10</p>
+      <div>
+        <h2>小结：一条请求，五次信任</h2>
+        <p class="section-lede">把这一路压缩成六句话，再带走一张术语表和几个能自己复现的命令。</p>
+      </div>
+    </header>
+
+    <div class="grid grid-wide-left">
+      <ol class="takeaways">
+        <li><b>名字先于连接。</b>URL 拆出主机名，DNS 把名字换成 IP；这一步默认明文，DoH 只加密查询内容。</li>
+        <li><b>TCP 提供可靠字节流，不提供安全。</b>三次握手对齐序号，序号按字节推进；丢包会阻塞整条连接。</li>
+        <li><b>TLS 在传输之上加三件事：</b>身份认证、密钥协商、AEAD 加密。TLS 1.3 首次 1-RTT，恢复可 0-RTT。</li>
+        <li><b>证书链是信任的路径，不是加密算法。</b>叶 → 中间 → 根，SAN、有效期、签名和信任锚缺一不可。</li>
+        <li><b>HTTP/2 解决应用层排队，HTTP/3 解决 TCP 层排队。</b>前者靠流，后者把流搬进 QUIC。</li>
+        <li><b>加密止于 TLS 终止点。</b>CDN 边缘能看到明文；HSTS 防降级，CT/CAA 防误签发，但没有一键万全。</li>
+      </ol>
+      <div class="card">
+        <div class="demo-head"><span>术语表</span><span class="demo-readout">读到这里应该都见过</span></div>
+        <dl class="glossary" id="glossary"></dl>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>自己复现</h3>
+      <pre class="formula"># 看证书链与握手参数（会访问网络）
+openssl s_client -connect example.com:443 -servername example.com -showcerts &lt;/dev/null
+
+# 看 HTTP/2 协商、响应头与 TLS 版本
+curl -v https://example.com/ -o /dev/null
+
+# 看 DNS 答案与 TTL
+dig +noall +answer example.com A
+dig +noall +answer example.com AAAA</pre>
+      <p class="caption">页面里的证书、TLS 参数与握手字节来自这些命令的一次真实抓包；DNS/TCP 毫秒与 HTTP 资源大小是示例。不要把你自己的私钥、Cookie 或会话票据贴进任何示例文件。</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <p class="footer-title">DeconstruX · https-stack</p>
+      <p>MIT License · 示例数据不含私钥、Cookie 或会话票据。<br>页面可离线打开；所有图表由本地脚本与原生 Canvas 绘制。</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/DeconstruX/https-stack">GitHub</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
